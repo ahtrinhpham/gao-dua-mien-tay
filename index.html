@@ -163,7 +163,7 @@
         <option>Processing / packing service</option>
       </select>
     </label>
-    <div class="full" id="specBox"><p style="margin:4px 0 2px;font-weight:700;color:var(--green-d);font-size:.92rem">Please include in your request:</p><ul id="specHint" style="margin:0;padding-left:20px;font-size:.9rem;color:var(--muted)"></ul></div>
+    <div class="full" id="specBox"><p style="margin:4px 0 2px;font-weight:700;color:var(--green-d);font-size:.92rem">Please include in your request:</p><div id="specHint" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"></div></div>
     <label>Quantity (tons) *<input name="quantity" required></label>
     <label>Destination port<input name="port"></label>
     <label>Required delivery time<input name="timing"></label>
@@ -201,6 +201,8 @@
   }
   async function buildForm(form) {
     const fd = new FormData(form);
+    const specLines = [...form.querySelectorAll("#specHint [data-label]")].map(i => i.dataset.label + ": " + i.value.trim()).filter(l => !l.endsWith(": "));
+    if (specLines.length) { const extra = fd.get("notes"); fd.set("notes", specLines.join("\n") + (extra ? "\n\n" + extra : "")); }
     fd.delete("photos");
     const files = [...form.querySelector('input[type=file]').files].slice(0, 5);
     for (const [i, f] of files.entries()) {
@@ -210,17 +212,22 @@
     }
     return fd;
   }
-  const SPECS = [["Moisture (%)", "Size / form (whole shells, halves, crushed)", "Cleanliness (husk and fibre removed or not)", "Packing (bulk or bags, weight per bag)", "Origin (Cần Thơ / Bến Tre)", "Certificates or inspection required"], ["Type (lump or briquette)", "Size / granule range", "Packing (weight per bag, bulk or container)", "Moisture / ash content if required", "Labelling (own brand or ours)", "Certificates required"], ["Processing needed (crushing, sorting, packing)", "Volume per batch and frequency", "Packing specification and weight per bag", "Pickup or delivery location", "Labelling requirements"]];
-  const HEAD = "Please include in your request:";
+  const SPECS = [[["Moisture (%)", null], ["Size / form", ["Whole shells", "Halves", "Crushed", "Mixed"]], ["Cleanliness", ["Husk & fibre removed", "Not removed", "Mixed"]], ["Packing", ["Bulk", "Bags", "Container bulk"]], ["Origin", ["Cần Thơ", "Bến Tre", "Mixed"]], ["Certificates or inspection", ["Not required", "Required"]]], [["Type", ["Lump", "Briquette", "Mixed"]], ["Granule size", null], ["Packing", ["Bulk", "Bags", "Container"]], ["Moisture / ash (if required)", null], ["Labelling", ["Own brand", "Our label", "Not needed"]], ["Certificates", ["Not required", "Required"]]], [["Processing needed", ["Crushing", "Sorting", "Packing", "Full process"]], ["Volume per batch & frequency", null], ["Packing spec & weight per bag", null], ["Pickup or delivery location", null], ["Labelling", ["Own brand", "Our label", "Not needed"]]]];
   const productSel = document.querySelector('#orderForm select[name="product"]');
-  const notesBox = document.querySelector('#orderForm textarea[name="notes"]');
-  let lastTemplate = "";
   const renderSpecs = () => {
-    const items = SPECS[productSel.selectedIndex];
-    document.getElementById("specHint").innerHTML = items.map(s => "<li>" + s + "</li>").join("");
-    const tpl = HEAD + "\n" + items.map(s => "- " + s + ": ").join("\n");
-    if (!notesBox.value.trim() || notesBox.value === lastTemplate) { notesBox.value = tpl; }
-    lastTemplate = tpl;
+    const box = document.getElementById("specHint");
+    box.innerHTML = "";
+    SPECS[productSel.selectedIndex].forEach(([label, opts]) => {
+      const l = document.createElement("label");
+      l.style.cssText = "display:flex;flex-direction:column;font-size:.92rem;color:var(--muted);gap:4px";
+      l.appendChild(document.createTextNode(label));
+      let el;
+      if (opts) { el = document.createElement("select"); const e0 = document.createElement("option"); e0.value = ""; e0.textContent = "—"; el.appendChild(e0); opts.forEach(o => { const op = document.createElement("option"); op.value = o; op.textContent = o; el.appendChild(op); }); }
+      else { el = document.createElement("input"); }
+      el.dataset.label = label;
+      l.appendChild(el);
+      box.appendChild(l);
+    });
   };
   productSel.addEventListener("change", renderSpecs); renderSpecs();
   document.getElementById("orderForm").addEventListener("submit", async (e) => {

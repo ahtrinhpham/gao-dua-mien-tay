@@ -161,7 +161,7 @@
         <option>Dịch vụ gia công / đóng gói</option>
       </select>
     </label>
-    <div class="full" id="specBox"><p style="margin:4px 0 2px;font-weight:700;color:var(--green-d);font-size:.92rem">Vui lòng ghi rõ trong yêu cầu:</p><ul id="specHint" style="margin:0;padding-left:20px;font-size:.9rem;color:var(--muted)"></ul></div>
+    <div class="full" id="specBox"><p style="margin:4px 0 2px;font-weight:700;color:var(--green-d);font-size:.92rem">Vui lòng ghi rõ trong yêu cầu:</p><div id="specHint" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"></div></div>
     <label>Số lượng (tấn) *<input name="quantity" required></label>
     <label>Cảng đến<input name="port"></label>
     <label>Thời gian cần hàng<input name="timing"></label>
@@ -199,6 +199,8 @@
   }
   async function buildForm(form) {
     const fd = new FormData(form);
+    const specLines = [...form.querySelectorAll("#specHint [data-label]")].map(i => i.dataset.label + ": " + i.value.trim()).filter(l => !l.endsWith(": "));
+    if (specLines.length) { const extra = fd.get("notes"); fd.set("notes", specLines.join("\n") + (extra ? "\n\n" + extra : "")); }
     fd.delete("photos");
     const files = [...form.querySelector('input[type=file]').files].slice(0, 5);
     for (const [i, f] of files.entries()) {
@@ -208,17 +210,22 @@
     }
     return fd;
   }
-  const SPECS = [["Độ ẩm (%)", "Quy cách (gáo nguyên, nửa gáo, đập vụn)", "Độ sạch (đã bỏ vỏ xơ hay chưa)", "Đóng gói (rời hoặc bao, trọng lượng mỗi bao)", "Xuất xứ (Cần Thơ / Bến Tre)", "Yêu cầu giấy chứng nhận hoặc kiểm định"], ["Loại (cục hoặc viên ép)", "Kích cỡ hạt", "Đóng gói (trọng lượng mỗi bao, rời hoặc container)", "Độ ẩm / hàm lượng tro nếu cần", "Yêu cầu nhãn mác (thương hiệu riêng hay nhãn của chúng tôi)", "Yêu cầu giấy chứng nhận"], ["Nhu cầu gia công (đập, phân loại, đóng gói)", "Sản lượng và tần suất", "Quy cách đóng gói, trọng lượng mỗi bao", "Địa điểm nhận hoặc giao hàng", "Yêu cầu nhãn mác"]];
-  const HEAD = "Vui lòng ghi rõ trong yêu cầu:";
+  const SPECS = [[["Độ ẩm (%)", null], ["Quy cách", ["Gáo nguyên", "Nửa gáo", "Đập vụn", "Hỗn hợp"]], ["Độ sạch", ["Đã bỏ vỏ xơ", "Chưa bỏ", "Hỗn hợp"]], ["Đóng gói", ["Rời", "Bao", "Container rời"]], ["Xuất xứ", ["Cần Thơ", "Bến Tre", "Hỗn hợp"]], ["Giấy chứng nhận / kiểm định", ["Không cần", "Cần"]]], [["Loại", ["Cục", "Viên ép", "Hỗn hợp"]], ["Kích cỡ hạt", null], ["Đóng gói", ["Rời", "Bao", "Container"]], ["Độ ẩm / tro (nếu cần)", null], ["Nhãn mác", ["Thương hiệu riêng", "Nhãn của chúng tôi", "Không cần"]], ["Chứng nhận", ["Không cần", "Cần"]]], [["Nhu cầu gia công", ["Đập", "Phân loại", "Đóng gói", "Trọn gói"]], ["Sản lượng & tần suất", null], ["Quy cách đóng gói & trọng lượng bao", null], ["Địa điểm nhận / giao", null], ["Nhãn mác", ["Thương hiệu riêng", "Nhãn của chúng tôi", "Không cần"]]]];
   const productSel = document.querySelector('#orderForm select[name="product"]');
-  const notesBox = document.querySelector('#orderForm textarea[name="notes"]');
-  let lastTemplate = "";
   const renderSpecs = () => {
-    const items = SPECS[productSel.selectedIndex];
-    document.getElementById("specHint").innerHTML = items.map(s => "<li>" + s + "</li>").join("");
-    const tpl = HEAD + "\n" + items.map(s => "- " + s + ": ").join("\n");
-    if (!notesBox.value.trim() || notesBox.value === lastTemplate) { notesBox.value = tpl; }
-    lastTemplate = tpl;
+    const box = document.getElementById("specHint");
+    box.innerHTML = "";
+    SPECS[productSel.selectedIndex].forEach(([label, opts]) => {
+      const l = document.createElement("label");
+      l.style.cssText = "display:flex;flex-direction:column;font-size:.92rem;color:var(--muted);gap:4px";
+      l.appendChild(document.createTextNode(label));
+      let el;
+      if (opts) { el = document.createElement("select"); const e0 = document.createElement("option"); e0.value = ""; e0.textContent = "—"; el.appendChild(e0); opts.forEach(o => { const op = document.createElement("option"); op.value = o; op.textContent = o; el.appendChild(op); }); }
+      else { el = document.createElement("input"); }
+      el.dataset.label = label;
+      l.appendChild(el);
+      box.appendChild(l);
+    });
   };
   productSel.addEventListener("change", renderSpecs); renderSpecs();
   document.getElementById("orderForm").addEventListener("submit", async (e) => {

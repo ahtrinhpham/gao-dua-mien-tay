@@ -162,7 +162,7 @@
         <option>加工・梱包サービス</option>
       </select>
     </label>
-    <div class="full" id="specBox"><p style="margin:4px 0 2px;font-weight:700;color:var(--green-d);font-size:.92rem">お問い合わせ時に以下をご記載ください：</p><ul id="specHint" style="margin:0;padding-left:20px;font-size:.9rem;color:var(--muted)"></ul></div>
+    <div class="full" id="specBox"><p style="margin:4px 0 2px;font-weight:700;color:var(--green-d);font-size:.92rem">お問い合わせ時に以下をご記載ください：</p><div id="specHint" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"></div></div>
     <label>数量（トン）*<input name="quantity" required></label>
     <label>仕向港<input name="port"></label>
     <label>希望納期<input name="timing"></label>
@@ -200,6 +200,8 @@
   }
   async function buildForm(form) {
     const fd = new FormData(form);
+    const specLines = [...form.querySelectorAll("#specHint [data-label]")].map(i => i.dataset.label + ": " + i.value.trim()).filter(l => !l.endsWith(": "));
+    if (specLines.length) { const extra = fd.get("notes"); fd.set("notes", specLines.join("\n") + (extra ? "\n\n" + extra : "")); }
     fd.delete("photos");
     const files = [...form.querySelector('input[type=file]').files].slice(0, 5);
     for (const [i, f] of files.entries()) {
@@ -209,17 +211,22 @@
     }
     return fd;
   }
-  const SPECS = [["水分含有率（%）", "規格（丸殻、半割、破砕）", "清浄度（繊維・外皮の除去の有無）", "梱包（バラまたは袋、袋あたりの重量）", "原産地（カントー / ベンチェ）", "検査証明書の要否"], ["種類（塊状またはブリケット）", "粒度・サイズ", "梱包（袋あたりの重量、バラまたはコンテナ）", "必要な水分・灰分の基準（ある場合）", "ラベル要件（自社ブランドまたは当社ラベル）", "証明書の要否"], ["加工内容（破砕、選別、梱包）", "数量と頻度", "梱包仕様と袋あたりの重量", "集荷または配送先", "ラベル要件"]];
-  const HEAD = "お問い合わせ時に以下をご記載ください：";
+  const SPECS = [[["水分 (%)", null], ["規格", ["丸殻", "半割", "破砕", "混合"]], ["清浄度", ["繊維・外皮除去済", "未除去", "混合"]], ["梱包", ["バラ", "袋", "コンテナバラ"]], ["原産地", ["カントー", "ベンチェ", "混合"]], ["検査証明書", ["不要", "必要"]]], [["種類", ["塊状", "ブリケット", "混合"]], ["粒度", null], ["梱包", ["バラ", "袋", "コンテナ"]], ["水分・灰分（必要時）", null], ["ラベル", ["自社ブランド", "当社ラベル", "不要"]], ["証明書", ["不要", "必要"]]], [["加工内容", ["破砕", "選別", "梱包", "全工程"]], ["数量・頻度", null], ["梱包仕様・袋重量", null], ["集荷・配送先", null], ["ラベル", ["自社ブランド", "当社ラベル", "不要"]]]];
   const productSel = document.querySelector('#orderForm select[name="product"]');
-  const notesBox = document.querySelector('#orderForm textarea[name="notes"]');
-  let lastTemplate = "";
   const renderSpecs = () => {
-    const items = SPECS[productSel.selectedIndex];
-    document.getElementById("specHint").innerHTML = items.map(s => "<li>" + s + "</li>").join("");
-    const tpl = HEAD + "\n" + items.map(s => "- " + s + ": ").join("\n");
-    if (!notesBox.value.trim() || notesBox.value === lastTemplate) { notesBox.value = tpl; }
-    lastTemplate = tpl;
+    const box = document.getElementById("specHint");
+    box.innerHTML = "";
+    SPECS[productSel.selectedIndex].forEach(([label, opts]) => {
+      const l = document.createElement("label");
+      l.style.cssText = "display:flex;flex-direction:column;font-size:.92rem;color:var(--muted);gap:4px";
+      l.appendChild(document.createTextNode(label));
+      let el;
+      if (opts) { el = document.createElement("select"); const e0 = document.createElement("option"); e0.value = ""; e0.textContent = "—"; el.appendChild(e0); opts.forEach(o => { const op = document.createElement("option"); op.value = o; op.textContent = o; el.appendChild(op); }); }
+      else { el = document.createElement("input"); }
+      el.dataset.label = label;
+      l.appendChild(el);
+      box.appendChild(l);
+    });
   };
   productSel.addEventListener("change", renderSpecs); renderSpecs();
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
