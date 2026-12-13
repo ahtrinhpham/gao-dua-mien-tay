@@ -178,9 +178,7 @@
     e.preventDefault();
     const status = document.getElementById("orderStatus");
     if (!FORM_ENDPOINT) {
-      const d = new FormData(e.target);
-      const body = [...d.entries()].map(([k, v]) => k + ": " + v).join("\n");
-      window.location.href = "mailto:itechct@gmail.com?subject=" + encodeURIComponent("Order request - Gao Dua Mien Tay") + "&body=" + encodeURIComponent(body);
+      status.textContent = "The form is not connected yet. Please contact us on WhatsApp: 0363 754 095";
       return;
     }
     status.textContent = "Sending...";
