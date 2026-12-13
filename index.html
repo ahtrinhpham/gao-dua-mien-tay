@@ -106,6 +106,19 @@
   <figure><img src="img/than-manh.png" alt="Coconut shell charcoal chips"><figcaption>Coconut shell charcoal, chips</figcaption></figure>
 </div>
 
+<section id="cooperation">
+  <h2>Cooperation Models</h2>
+  <div class="grid">
+    <div class="card"><h3>Direct purchase and resale</h3><p>We buy dried shells from local sources and sell to buyers under order or contract.</p></div>
+    <div class="card"><h3>Joint sales with partner factories</h3><p>Partner factories produce; we find buyers and share commission under a written agreement.</p></div>
+    <div class="card"><h3>Export agency</h3><p>We coordinate overseas buyers or factories: negotiation, documents and shipping.</p></div>
+    <div class="card"><h3>Processing service</h3><p>The partner supplies raw material; we process and pack to order, charged per output volume.</p></div>
+    <div class="card"><h3>Full-service operations</h3><p>The client funds raw material, labour, warehouse, transport and port costs; we run the process end to end.</p></div>
+    <div class="card"><h3>Investment partnership</h3><p>An investor funds a yard or facility; we run sourcing, production and export under agreed terms.</p></div>
+  </div>
+  <p style="margin-top:20px;color:var(--muted)">Detailed terms are set out in a separate written contract.</p>
+</section>
+
 <section id="why" class="why">
   <h2>Why Work With Us</h2>
   <ul>
@@ -164,7 +177,12 @@
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const status = document.getElementById("orderStatus");
-    if (!FORM_ENDPOINT) { status.textContent = "The form is not connected yet. Please contact us on WhatsApp."; return; }
+    if (!FORM_ENDPOINT) {
+      const d = new FormData(e.target);
+      const body = [...d.entries()].map(([k, v]) => k + ": " + v).join("\n");
+      window.location.href = "mailto:itechct@gmail.com?subject=" + encodeURIComponent("Order request - Gao Dua Mien Tay") + "&body=" + encodeURIComponent(body);
+      return;
+    }
     status.textContent = "Sending...";
     try {
       const r = await fetch(FORM_ENDPOINT, { method: "POST", body: new FormData(e.target), headers: { Accept: "application/json" } });

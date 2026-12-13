@@ -106,6 +106,19 @@
   <figure><img src="../img/than-manh.png" alt="Than gáo dừa dạng mảnh"><figcaption>Than gáo dừa dạng mảnh</figcaption></figure>
 </div>
 
+<section id="cooperation">
+  <h2>Hình thức hợp tác</h2>
+  <div class="grid">
+    <div class="card"><h3>Thu mua và bán lại</h3><p>Chúng tôi thu mua gáo dừa khô từ nguồn địa phương và bán cho khách theo đơn hàng hoặc hợp đồng.</p></div>
+    <div class="card"><h3>Bán chung với nhà máy đối tác</h3><p>Nhà máy đối tác sản xuất, chúng tôi tìm khách và chia hoa hồng theo thỏa thuận bằng văn bản.</p></div>
+    <div class="card"><h3>Đại diện xuất khẩu</h3><p>Chúng tôi điều phối cho khách nước ngoài hoặc nhà máy: đàm phán, chứng từ và vận chuyển.</p></div>
+    <div class="card"><h3>Gia công theo sản lượng</h3><p>Đối tác cung cấp nguyên liệu, chúng tôi gia công và đóng gói theo đơn, tính phí theo sản lượng thành phẩm.</p></div>
+    <div class="card"><h3>Vận hành trọn gói</h3><p>Khách chi trả nguyên liệu, nhân công, kho bãi, vận chuyển và phí cảng; chúng tôi điều hành toàn bộ quy trình.</p></div>
+    <div class="card"><h3>Hợp tác đầu tư</h3><p>Nhà đầu tư góp bãi hoặc cơ sở; chúng tôi điều hành thu mua, sản xuất và xuất khẩu theo điều khoản đã thống nhất.</p></div>
+  </div>
+  <p style="margin-top:20px;color:var(--muted)">Điều khoản chi tiết được thỏa thuận bằng hợp đồng riêng.</p>
+</section>
+
 <section id="why" class="why">
   <h2>Lợi thế hợp tác</h2>
   <ul>
@@ -164,7 +177,12 @@
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const status = document.getElementById("orderStatus");
-    if (!FORM_ENDPOINT) { status.textContent = "Form chưa được kết nối. Vui lòng liên hệ qua WhatsApp."; return; }
+    if (!FORM_ENDPOINT) {
+      const d = new FormData(e.target);
+      const body = [...d.entries()].map(([k, v]) => k + ": " + v).join("\n");
+      window.location.href = "mailto:itechct@gmail.com?subject=" + encodeURIComponent("Order request - Gao Dua Mien Tay") + "&body=" + encodeURIComponent(body);
+      return;
+    }
     status.textContent = "Đang gửi...";
     try {
       const r = await fetch(FORM_ENDPOINT, { method: "POST", body: new FormData(e.target), headers: { Accept: "application/json" } });

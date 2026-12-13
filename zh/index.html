@@ -106,6 +106,19 @@
   <figure><img src="../img/than-manh.png" alt="椰壳炭碎片"><figcaption>椰壳炭碎片</figcaption></figure>
 </div>
 
+<section id="cooperation">
+  <h2>合作方式</h2>
+  <div class="grid">
+    <div class="card"><h3>直接收购转售</h3><p>从本地货源收购干椰壳，按订单或合同销售给买家。</p></div>
+    <div class="card"><h3>与合作工厂联合销售</h3><p>合作工厂负责生产，我们负责寻找买家，并按书面协议分享佣金。</p></div>
+    <div class="card"><h3>出口代理</h3><p>为海外买家或工厂提供协调服务：洽谈、单证及发运。</p></div>
+    <div class="card"><h3>加工服务</h3><p>合作方提供原料，我们按订单加工和包装，按产出量计费。</p></div>
+    <div class="card"><h3>全程运营服务</h3><p>客户承担原料、人工、仓储、运输及港口费用，我们负责全程运营。</p></div>
+    <div class="card"><h3>投资合作</h3><p>投资方出资建设堆场或设施，我们按约定条款负责采购、生产和出口。</p></div>
+  </div>
+  <p style="margin-top:20px;color:var(--muted)">具体条款以双方另行签订的书面合同为准。</p>
+</section>
+
 <section id="why" class="why">
   <h2>合作优势</h2>
   <ul>
@@ -164,7 +177,12 @@
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const status = document.getElementById("orderStatus");
-    if (!FORM_ENDPOINT) { status.textContent = "表单尚未连接，请通过 WhatsApp 联系我们。"; return; }
+    if (!FORM_ENDPOINT) {
+      const d = new FormData(e.target);
+      const body = [...d.entries()].map(([k, v]) => k + ": " + v).join("\n");
+      window.location.href = "mailto:itechct@gmail.com?subject=" + encodeURIComponent("Order request - Gao Dua Mien Tay") + "&body=" + encodeURIComponent(body);
+      return;
+    }
     status.textContent = "提交中...";
     try {
       const r = await fetch(FORM_ENDPOINT, { method: "POST", body: new FormData(e.target), headers: { Accept: "application/json" } });
