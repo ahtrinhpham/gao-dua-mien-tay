@@ -210,8 +210,17 @@
     return fd;
   }
   const SPECS = [["수분 함량 (%)", "규격 (통껍질, 반쪽, 분쇄)", "세척 상태 (껍질·섬유 제거 여부)", "포장 (벌크 또는 포대, 포대당 중량)", "원산지 (껀터 / 벤째)", "검사 또는 증명서 필요 여부"], ["종류 (덩어리 또는 성형탄)", "입자 크기", "포장 (포대당 중량, 벌크 또는 컨테이너)", "필요한 수분·회분 기준 (있는 경우)", "라벨 요구사항 (자체 브랜드 또는 당사 라벨)", "증명서 필요 여부"], ["가공 요구 (분쇄, 선별, 포장)", "물량 및 주기", "포장 규격 및 포대당 중량", "픽업 또는 배송 장소", "라벨 요구사항"]];
+  const HEAD = "요청 시 아래 내용을 함께 알려주세요:";
   const productSel = document.querySelector('#orderForm select[name="product"]');
-  const renderSpecs = () => { document.getElementById("specHint").innerHTML = SPECS[productSel.selectedIndex].map(s => "<li>" + s + "</li>").join(""); };
+  const notesBox = document.querySelector('#orderForm textarea[name="notes"]');
+  let lastTemplate = "";
+  const renderSpecs = () => {
+    const items = SPECS[productSel.selectedIndex];
+    document.getElementById("specHint").innerHTML = items.map(s => "<li>" + s + "</li>").join("");
+    const tpl = HEAD + "\n" + items.map(s => "- " + s + ": ").join("\n");
+    if (!notesBox.value.trim() || notesBox.value === lastTemplate) { notesBox.value = tpl; }
+    lastTemplate = tpl;
+  };
   productSel.addEventListener("change", renderSpecs); renderSpecs();
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -223,7 +232,7 @@
     status.textContent = "전송 중...";
     try {
       await fetch(FORM_ENDPOINT, { method: "POST", mode: "no-cors", body: await buildForm(e.target) });
-      e.target.reset();
+      e.target.reset(); renderSpecs();
       status.textContent = "감사합니다. 요청이 접수되었습니다.";
     } catch (err) {
       status.textContent = "네트워크 오류입니다. WhatsApp으로 문의해 주세요.";

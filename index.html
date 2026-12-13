@@ -211,8 +211,17 @@
     return fd;
   }
   const SPECS = [["Moisture (%)", "Size / form (whole shells, halves, crushed)", "Cleanliness (husk and fibre removed or not)", "Packing (bulk or bags, weight per bag)", "Origin (Cần Thơ / Bến Tre)", "Certificates or inspection required"], ["Type (lump or briquette)", "Size / granule range", "Packing (weight per bag, bulk or container)", "Moisture / ash content if required", "Labelling (own brand or ours)", "Certificates required"], ["Processing needed (crushing, sorting, packing)", "Volume per batch and frequency", "Packing specification and weight per bag", "Pickup or delivery location", "Labelling requirements"]];
+  const HEAD = "Please include in your request:";
   const productSel = document.querySelector('#orderForm select[name="product"]');
-  const renderSpecs = () => { document.getElementById("specHint").innerHTML = SPECS[productSel.selectedIndex].map(s => "<li>" + s + "</li>").join(""); };
+  const notesBox = document.querySelector('#orderForm textarea[name="notes"]');
+  let lastTemplate = "";
+  const renderSpecs = () => {
+    const items = SPECS[productSel.selectedIndex];
+    document.getElementById("specHint").innerHTML = items.map(s => "<li>" + s + "</li>").join("");
+    const tpl = HEAD + "\n" + items.map(s => "- " + s + ": ").join("\n");
+    if (!notesBox.value.trim() || notesBox.value === lastTemplate) { notesBox.value = tpl; }
+    lastTemplate = tpl;
+  };
   productSel.addEventListener("change", renderSpecs); renderSpecs();
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -224,7 +233,7 @@
     status.textContent = "Sending...";
     try {
       await fetch(FORM_ENDPOINT, { method: "POST", mode: "no-cors", body: await buildForm(e.target) });
-      e.target.reset();
+      e.target.reset(); renderSpecs();
       status.textContent = "Thank you. We have received your request.";
     } catch (err) {
       status.textContent = "Network error. Please contact us on WhatsApp.";

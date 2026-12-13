@@ -210,8 +210,17 @@
     return fd;
   }
   const SPECS = [["نسبة الرطوبة (%)", "المواصفات (قشرة كاملة، نصف قشرة، مكسّرة)", "درجة النظافة (هل أزيلت الألياف والقشرة الخارجية)", "التعبئة (سائبة أو أكياس، وزن كل كيس)", "بلد المنشأ (كان ثو / بن تري)", "هل تُطلب شهادات أو فحص"], ["النوع (قطع أو كبسولات مضغوطة)", "حجم الحبيبات", "التعبئة (وزن الكيس، سائب أو حاوية)", "نسب الرطوبة والرماد المطلوبة إن وجدت", "متطلبات الملصق (علامة تجارية خاصة أو ملصقنا)", "هل تُطلب شهادات"], ["نوع التصنيع المطلوب (تكسير، فرز، تعبئة)", "الكمية والتكرار", "مواصفات التعبئة ووزن الكيس", "مكان الاستلام أو التسليم", "متطلبات الملصق"]];
+  const HEAD = "يرجى ذكر ما يلي في طلبك:";
   const productSel = document.querySelector('#orderForm select[name="product"]');
-  const renderSpecs = () => { document.getElementById("specHint").innerHTML = SPECS[productSel.selectedIndex].map(s => "<li>" + s + "</li>").join(""); };
+  const notesBox = document.querySelector('#orderForm textarea[name="notes"]');
+  let lastTemplate = "";
+  const renderSpecs = () => {
+    const items = SPECS[productSel.selectedIndex];
+    document.getElementById("specHint").innerHTML = items.map(s => "<li>" + s + "</li>").join("");
+    const tpl = HEAD + "\n" + items.map(s => "- " + s + ": ").join("\n");
+    if (!notesBox.value.trim() || notesBox.value === lastTemplate) { notesBox.value = tpl; }
+    lastTemplate = tpl;
+  };
   productSel.addEventListener("change", renderSpecs); renderSpecs();
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -223,7 +232,7 @@
     status.textContent = "جارٍ الإرسال...";
     try {
       await fetch(FORM_ENDPOINT, { method: "POST", mode: "no-cors", body: await buildForm(e.target) });
-      e.target.reset();
+      e.target.reset(); renderSpecs();
       status.textContent = "شكراً لك. تم استلام طلبك.";
     } catch (err) {
       status.textContent = "خطأ في الاتصال. يرجى التواصل عبر WhatsApp.";

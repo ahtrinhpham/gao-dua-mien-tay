@@ -210,8 +210,17 @@
     return fd;
   }
   const SPECS = [["Влажность (%)", "Размер и форма (целые половинки, дробленые)", "Чистота (удалены ли волокна и кожура)", "Упаковка (навалом или мешки, вес мешка)", "Происхождение (Кантхо / Бенче)", "Нужны ли сертификаты или инспекция"], ["Тип (кусковой или брикеты)", "Размер гранул", "Упаковка (вес мешка, навалом или контейнер)", "Требуемые влажность и зольность (если нужно)", "Требования к маркировке (собственный бренд или наша этикетка)", "Нужны ли сертификаты"], ["Вид обработки (дробление, сортировка, упаковка)", "Объём и периодичность", "Требования к упаковке и весу мешка", "Место погрузки или доставки", "Требования к маркировке"]];
+  const HEAD = "Пожалуйста, укажите в запросе:";
   const productSel = document.querySelector('#orderForm select[name="product"]');
-  const renderSpecs = () => { document.getElementById("specHint").innerHTML = SPECS[productSel.selectedIndex].map(s => "<li>" + s + "</li>").join(""); };
+  const notesBox = document.querySelector('#orderForm textarea[name="notes"]');
+  let lastTemplate = "";
+  const renderSpecs = () => {
+    const items = SPECS[productSel.selectedIndex];
+    document.getElementById("specHint").innerHTML = items.map(s => "<li>" + s + "</li>").join("");
+    const tpl = HEAD + "\n" + items.map(s => "- " + s + ": ").join("\n");
+    if (!notesBox.value.trim() || notesBox.value === lastTemplate) { notesBox.value = tpl; }
+    lastTemplate = tpl;
+  };
   productSel.addEventListener("change", renderSpecs); renderSpecs();
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -223,7 +232,7 @@
     status.textContent = "Отправка...";
     try {
       await fetch(FORM_ENDPOINT, { method: "POST", mode: "no-cors", body: await buildForm(e.target) });
-      e.target.reset();
+      e.target.reset(); renderSpecs();
       status.textContent = "Спасибо. Мы получили вашу заявку.";
     } catch (err) {
       status.textContent = "Ошибка сети. Свяжитесь с нами в WhatsApp.";

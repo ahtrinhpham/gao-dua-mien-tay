@@ -210,8 +210,17 @@
     return fd;
   }
   const SPECS = [["水分含有率（%）", "規格（丸殻、半割、破砕）", "清浄度（繊維・外皮の除去の有無）", "梱包（バラまたは袋、袋あたりの重量）", "原産地（カントー / ベンチェ）", "検査証明書の要否"], ["種類（塊状またはブリケット）", "粒度・サイズ", "梱包（袋あたりの重量、バラまたはコンテナ）", "必要な水分・灰分の基準（ある場合）", "ラベル要件（自社ブランドまたは当社ラベル）", "証明書の要否"], ["加工内容（破砕、選別、梱包）", "数量と頻度", "梱包仕様と袋あたりの重量", "集荷または配送先", "ラベル要件"]];
+  const HEAD = "お問い合わせ時に以下をご記載ください：";
   const productSel = document.querySelector('#orderForm select[name="product"]');
-  const renderSpecs = () => { document.getElementById("specHint").innerHTML = SPECS[productSel.selectedIndex].map(s => "<li>" + s + "</li>").join(""); };
+  const notesBox = document.querySelector('#orderForm textarea[name="notes"]');
+  let lastTemplate = "";
+  const renderSpecs = () => {
+    const items = SPECS[productSel.selectedIndex];
+    document.getElementById("specHint").innerHTML = items.map(s => "<li>" + s + "</li>").join("");
+    const tpl = HEAD + "\n" + items.map(s => "- " + s + ": ").join("\n");
+    if (!notesBox.value.trim() || notesBox.value === lastTemplate) { notesBox.value = tpl; }
+    lastTemplate = tpl;
+  };
   productSel.addEventListener("change", renderSpecs); renderSpecs();
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -223,7 +232,7 @@
     status.textContent = "送信中...";
     try {
       await fetch(FORM_ENDPOINT, { method: "POST", mode: "no-cors", body: await buildForm(e.target) });
-      e.target.reset();
+      e.target.reset(); renderSpecs();
       status.textContent = "ありがとうございます。リクエストを受け付けました。";
     } catch (err) {
       status.textContent = "通信エラーです。WhatsAppでお問い合わせください。";

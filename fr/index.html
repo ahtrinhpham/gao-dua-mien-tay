@@ -210,8 +210,17 @@
     return fd;
   }
   const SPECS = [["Taux d'humidité (%)", "Calibre / forme (entières, moitiés, broyées)", "Propreté (fibres et écorce retirées ou non)", "Conditionnement (vrac ou sacs, poids par sac)", "Origine (Cần Thơ / Bến Tre)", "Certificats ou inspection requis"], ["Type (morceaux ou briquettes)", "Granulométrie / taille", "Conditionnement (poids par sac, vrac ou conteneur)", "Taux d'humidité / de cendres si requis", "Exigences d'étiquetage (marque propre ou la nôtre)", "Certificats requis"], ["Prestation souhaitée (broyage, tri, conditionnement)", "Volume et fréquence", "Spécification d'emballage et poids par sac", "Lieu d'enlèvement ou de livraison", "Exigences d'étiquetage"]];
+  const HEAD = "Merci d'indiquer dans votre demande :";
   const productSel = document.querySelector('#orderForm select[name="product"]');
-  const renderSpecs = () => { document.getElementById("specHint").innerHTML = SPECS[productSel.selectedIndex].map(s => "<li>" + s + "</li>").join(""); };
+  const notesBox = document.querySelector('#orderForm textarea[name="notes"]');
+  let lastTemplate = "";
+  const renderSpecs = () => {
+    const items = SPECS[productSel.selectedIndex];
+    document.getElementById("specHint").innerHTML = items.map(s => "<li>" + s + "</li>").join("");
+    const tpl = HEAD + "\n" + items.map(s => "- " + s + ": ").join("\n");
+    if (!notesBox.value.trim() || notesBox.value === lastTemplate) { notesBox.value = tpl; }
+    lastTemplate = tpl;
+  };
   productSel.addEventListener("change", renderSpecs); renderSpecs();
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -223,7 +232,7 @@
     status.textContent = "Envoi en cours...";
     try {
       await fetch(FORM_ENDPOINT, { method: "POST", mode: "no-cors", body: await buildForm(e.target) });
-      e.target.reset();
+      e.target.reset(); renderSpecs();
       status.textContent = "Merci. Nous avons bien reçu votre demande.";
     } catch (err) {
       status.textContent = "Erreur réseau. Contactez-nous sur WhatsApp.";

@@ -210,8 +210,17 @@
     return fd;
   }
   const SPECS = [["含水率（%）", "规格/形状（整壳、半壳、碎片）", "清洁度（是否去除外皮和纤维）", "包装方式（散装或袋装，每袋重量）", "产地（芹苴 / 槟知）", "是否需要检验证书"], ["类型（块状或压块）", "尺寸/颗粒范围", "包装（每袋重量，散装或集装箱）", "所需水分/灰分指标（如有）", "标签要求（自有品牌或我方标签）", "是否需要证书"], ["加工需求（破碎、筛选、包装）", "每批数量及频次", "包装规格及每袋重量", "提货或送货地点", "标签要求"]];
+  const HEAD = "请在询价中注明：";
   const productSel = document.querySelector('#orderForm select[name="product"]');
-  const renderSpecs = () => { document.getElementById("specHint").innerHTML = SPECS[productSel.selectedIndex].map(s => "<li>" + s + "</li>").join(""); };
+  const notesBox = document.querySelector('#orderForm textarea[name="notes"]');
+  let lastTemplate = "";
+  const renderSpecs = () => {
+    const items = SPECS[productSel.selectedIndex];
+    document.getElementById("specHint").innerHTML = items.map(s => "<li>" + s + "</li>").join("");
+    const tpl = HEAD + "\n" + items.map(s => "- " + s + ": ").join("\n");
+    if (!notesBox.value.trim() || notesBox.value === lastTemplate) { notesBox.value = tpl; }
+    lastTemplate = tpl;
+  };
   productSel.addEventListener("change", renderSpecs); renderSpecs();
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -223,7 +232,7 @@
     status.textContent = "正在发送...";
     try {
       await fetch(FORM_ENDPOINT, { method: "POST", mode: "no-cors", body: await buildForm(e.target) });
-      e.target.reset();
+      e.target.reset(); renderSpecs();
       status.textContent = "谢谢，我们已收到您的请求。";
     } catch (err) {
       status.textContent = "网络错误，请通过 WhatsApp 联系我们。";
