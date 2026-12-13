@@ -173,7 +173,7 @@
 
 <script>
   // 在此粘贴表单服务的接收地址（例如 Formspree）。留空则表单仅提示错误。
-  const FORM_ENDPOINT = "";
+  const FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbw2gsqBIJ9H-gbtRyIeW3dBZuwWc7k0VGwrDsj33eFQG0vA1eXcv3shcQnheqOPXe7q/exec";
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const status = document.getElementById("orderStatus");
@@ -181,12 +181,14 @@
       status.textContent = "表单暂未接通，请通过 WhatsApp 联系我们：0363 754 095";
       return;
     }
-    status.textContent = "提交中...";
+    status.textContent = "正在发送...";
     try {
-      const r = await fetch(FORM_ENDPOINT, { method: "POST", body: new FormData(e.target), headers: { Accept: "application/json" } });
-      if (r.ok) { e.target.reset(); status.textContent = "谢谢，我们已收到您的需求。"; }
-      else { status.textContent = "提交失败，请通过 WhatsApp 联系我们。"; }
-    } catch (err) { status.textContent = "网络错误，请通过 WhatsApp 联系我们。"; }
+      await fetch(FORM_ENDPOINT, { method: "POST", mode: "no-cors", body: new FormData(e.target) });
+      e.target.reset();
+      status.textContent = "谢谢，我们已收到您的请求。";
+    } catch (err) {
+      status.textContent = "网络错误，请通过 WhatsApp 联系我们。";
+    }
   });
 </script>
 </body>

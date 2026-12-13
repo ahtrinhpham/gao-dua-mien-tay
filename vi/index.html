@@ -173,7 +173,7 @@
 
 <script>
   // Dán địa chỉ endpoint của dịch vụ form vào đây (ví dụ Formspree). Để trống thì form chỉ báo lỗi.
-  const FORM_ENDPOINT = "";
+  const FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbw2gsqBIJ9H-gbtRyIeW3dBZuwWc7k0VGwrDsj33eFQG0vA1eXcv3shcQnheqOPXe7q/exec";
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const status = document.getElementById("orderStatus");
@@ -183,10 +183,12 @@
     }
     status.textContent = "Đang gửi...";
     try {
-      const r = await fetch(FORM_ENDPOINT, { method: "POST", body: new FormData(e.target), headers: { Accept: "application/json" } });
-      if (r.ok) { e.target.reset(); status.textContent = "Cảm ơn, chúng tôi đã nhận được yêu cầu."; }
-      else { status.textContent = "Gửi thất bại. Vui lòng liên hệ qua WhatsApp."; }
-    } catch (err) { status.textContent = "Lỗi mạng. Vui lòng liên hệ qua WhatsApp."; }
+      await fetch(FORM_ENDPOINT, { method: "POST", mode: "no-cors", body: new FormData(e.target) });
+      e.target.reset();
+      status.textContent = "Cảm ơn bạn, chúng tôi đã nhận yêu cầu.";
+    } catch (err) {
+      status.textContent = "Lỗi mạng. Vui lòng liên hệ WhatsApp.";
+    }
   });
 </script>
 </body>
