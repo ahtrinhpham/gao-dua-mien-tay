@@ -135,13 +135,13 @@
 </section>
 
 <section id="order" class="order">
-  <h2>Gửi yêu cầu đơn hàng</h2>
+  <h2>Order request form</h2>
   <form id="orderForm">
-    <label>Họ và tên *<input name="name" required></label>
-    <label>Công ty<input name="company"></label>
-    <label>Quốc gia *<input name="country" required></label>
+    <label>Full name *<input name="name" required></label>
+    <label>Company<input name="company"></label>
+    <label>Country *<input name="country" required></label>
     <label>Email *<input name="email" type="email" required></label>
-    <label>Sản phẩm *
+    <label>Product *
       <select name="product" required>
         <option>Dried coconut shells</option>
         <option>Coconut shell charcoal</option>
@@ -149,11 +149,11 @@
         <option>Processing / packing service</option>
       </select>
     </label>
-    <label>Số lượng (tấn) *<input name="quantity" required></label>
-    <label>Cảng đến<input name="port"></label>
-    <label>Thời gian cần hàng<input name="timing"></label>
-    <textarea name="notes" placeholder="Ghi chú thêm"></textarea>
-    <button type="submit">Gửi yêu cầu</button>
+    <label>Quantity (tons) *<input name="quantity" required></label>
+    <label>Destination port<input name="port"></label>
+    <label>Required delivery time<input name="timing"></label>
+    <textarea name="notes" placeholder="Additional notes"></textarea>
+    <button type="submit">Send request</button>
     <p id="orderStatus" class="full" role="status"></p>
   </form>
 </section>
