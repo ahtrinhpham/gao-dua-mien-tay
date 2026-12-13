@@ -164,7 +164,8 @@
     <label>수량 (톤) *<input name="quantity" required></label>
     <label>도착 항구<input name="port"></label>
     <label>필요 납기<input name="timing"></label>
-    <textarea name="notes" placeholder="추가 메모"></textarea>
+    <textarea name="notes" placeholder="제품 설명 및 상세 요구사항 (규격, 수분, 크기, 포장, 인증 등)"></textarea>
+    <label class="full">샘플 사진 (선택, 최대 5장)<input type="file" name="photos" accept="image/*" multiple></label>
     <button type="submit">요청 보내기</button>
     <p id="orderStatus" class="full" role="status"></p>
   </form>
@@ -186,6 +187,26 @@
 <script>
   // Dán địa chỉ endpoint của dịch vụ form vào đây (ví dụ Formspree). Để trống thì form chỉ báo lỗi.
   const FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbw2gsqBIJ9H-gbtRyIeW3dBZuwWc7k0VGwrDsj33eFQG0vA1eXcv3shcQnheqOPXe7q/exec";
+
+  async function toBase64(file) {
+    return await new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result).split(",")[1]);
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+  async function buildForm(form) {
+    const fd = new FormData(form);
+    fd.delete("photos");
+    const files = [...form.querySelector('input[type=file]').files].slice(0, 5);
+    for (const [i, f] of files.entries()) {
+      fd.append("photo" + i, await toBase64(f));
+      fd.append("photo" + i + "_name", f.name);
+      fd.append("photo" + i + "_type", f.type || "image/jpeg");
+    }
+    return fd;
+  }
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const status = document.getElementById("orderStatus");
@@ -195,7 +216,7 @@
     }
     status.textContent = "전송 중...";
     try {
-      await fetch(FORM_ENDPOINT, { method: "POST", mode: "no-cors", body: new FormData(e.target) });
+      await fetch(FORM_ENDPOINT, { method: "POST", mode: "no-cors", body: await buildForm(e.target) });
       e.target.reset();
       status.textContent = "감사합니다. 요청이 접수되었습니다.";
     } catch (err) {

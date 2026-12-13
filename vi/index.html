@@ -163,7 +163,8 @@
     <label>Số lượng (tấn) *<input name="quantity" required></label>
     <label>Cảng đến<input name="port"></label>
     <label>Thời gian cần hàng<input name="timing"></label>
-    <textarea name="notes" placeholder="Ghi chú thêm"></textarea>
+    <textarea name="notes" placeholder="Mô tả hàng hóa và yêu cầu chi tiết (quy cách, độ ẩm, kích thước, đóng gói, chứng nhận...)"></textarea>
+    <label class="full">Hình ảnh mẫu (không bắt buộc, tối đa 5 ảnh)<input type="file" name="photos" accept="image/*" multiple></label>
     <button type="submit">Gửi yêu cầu</button>
     <p id="orderStatus" class="full" role="status"></p>
   </form>
@@ -185,6 +186,26 @@
 <script>
   // Dán địa chỉ endpoint của dịch vụ form vào đây (ví dụ Formspree). Để trống thì form chỉ báo lỗi.
   const FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbw2gsqBIJ9H-gbtRyIeW3dBZuwWc7k0VGwrDsj33eFQG0vA1eXcv3shcQnheqOPXe7q/exec";
+
+  async function toBase64(file) {
+    return await new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result).split(",")[1]);
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+  async function buildForm(form) {
+    const fd = new FormData(form);
+    fd.delete("photos");
+    const files = [...form.querySelector('input[type=file]').files].slice(0, 5);
+    for (const [i, f] of files.entries()) {
+      fd.append("photo" + i, await toBase64(f));
+      fd.append("photo" + i + "_name", f.name);
+      fd.append("photo" + i + "_type", f.type || "image/jpeg");
+    }
+    return fd;
+  }
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const status = document.getElementById("orderStatus");
@@ -194,7 +215,7 @@
     }
     status.textContent = "Đang gửi...";
     try {
-      await fetch(FORM_ENDPOINT, { method: "POST", mode: "no-cors", body: new FormData(e.target) });
+      await fetch(FORM_ENDPOINT, { method: "POST", mode: "no-cors", body: await buildForm(e.target) });
       e.target.reset();
       status.textContent = "Cảm ơn bạn, chúng tôi đã nhận yêu cầu.";
     } catch (err) {
