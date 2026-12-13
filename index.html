@@ -162,6 +162,7 @@
         <option>Processing / packing service</option>
       </select>
     </label>
+    <div class="full" id="specBox"><p style="margin:4px 0 2px;font-weight:700;color:var(--green-d);font-size:.92rem">Please include in your request:</p><ul id="specHint" style="margin:0;padding-left:20px;font-size:.9rem;color:var(--muted)"></ul></div>
     <label>Quantity (tons) *<input name="quantity" required></label>
     <label>Destination port<input name="port"></label>
     <label>Required delivery time<input name="timing"></label>
@@ -208,6 +209,10 @@
     }
     return fd;
   }
+  const SPECS = [["Moisture (%)", "Size / form (whole shells, halves, crushed)", "Cleanliness (husk and fibre removed or not)", "Packing (bulk or bags, weight per bag)", "Origin (Cần Thơ / Bến Tre)", "Certificates or inspection required"], ["Type (lump or briquette)", "Size / granule range", "Packing (weight per bag, bulk or container)", "Moisture / ash content if required", "Labelling (own brand or ours)", "Certificates required"], ["Processing needed (crushing, sorting, packing)", "Volume per batch and frequency", "Packing specification and weight per bag", "Pickup or delivery location", "Labelling requirements"]];
+  const productSel = document.querySelector('#orderForm select[name="product"]');
+  const renderSpecs = () => { document.getElementById("specHint").innerHTML = SPECS[productSel.selectedIndex].map(s => "<li>" + s + "</li>").join(""); };
+  productSel.addEventListener("change", renderSpecs); renderSpecs();
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const status = document.getElementById("orderStatus");

@@ -161,6 +161,7 @@
         <option>خدمة التصنيع / التعبئة</option>
       </select>
     </label>
+    <div class="full" id="specBox"><p style="margin:4px 0 2px;font-weight:700;color:var(--green-d);font-size:.92rem">يرجى ذكر ما يلي في طلبك:</p><ul id="specHint" style="margin:0;padding-left:20px;font-size:.9rem;color:var(--muted)"></ul></div>
     <label>الكمية (طن) *<input name="quantity" required></label>
     <label>ميناء الوصول<input name="port"></label>
     <label>موعد التسليم المطلوب<input name="timing"></label>
@@ -207,6 +208,10 @@
     }
     return fd;
   }
+  const SPECS = [["نسبة الرطوبة (%)", "المواصفات (قشرة كاملة، نصف قشرة، مكسّرة)", "درجة النظافة (هل أزيلت الألياف والقشرة الخارجية)", "التعبئة (سائبة أو أكياس، وزن كل كيس)", "بلد المنشأ (كان ثو / بن تري)", "هل تُطلب شهادات أو فحص"], ["النوع (قطع أو كبسولات مضغوطة)", "حجم الحبيبات", "التعبئة (وزن الكيس، سائب أو حاوية)", "نسب الرطوبة والرماد المطلوبة إن وجدت", "متطلبات الملصق (علامة تجارية خاصة أو ملصقنا)", "هل تُطلب شهادات"], ["نوع التصنيع المطلوب (تكسير، فرز، تعبئة)", "الكمية والتكرار", "مواصفات التعبئة ووزن الكيس", "مكان الاستلام أو التسليم", "متطلبات الملصق"]];
+  const productSel = document.querySelector('#orderForm select[name="product"]');
+  const renderSpecs = () => { document.getElementById("specHint").innerHTML = SPECS[productSel.selectedIndex].map(s => "<li>" + s + "</li>").join(""); };
+  productSel.addEventListener("change", renderSpecs); renderSpecs();
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const status = document.getElementById("orderStatus");

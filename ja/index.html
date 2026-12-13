@@ -161,6 +161,7 @@
         <option>加工・梱包サービス</option>
       </select>
     </label>
+    <div class="full" id="specBox"><p style="margin:4px 0 2px;font-weight:700;color:var(--green-d);font-size:.92rem">お問い合わせ時に以下をご記載ください：</p><ul id="specHint" style="margin:0;padding-left:20px;font-size:.9rem;color:var(--muted)"></ul></div>
     <label>数量（トン）*<input name="quantity" required></label>
     <label>仕向港<input name="port"></label>
     <label>希望納期<input name="timing"></label>
@@ -207,6 +208,10 @@
     }
     return fd;
   }
+  const SPECS = [["水分含有率（%）", "規格（丸殻、半割、破砕）", "清浄度（繊維・外皮の除去の有無）", "梱包（バラまたは袋、袋あたりの重量）", "原産地（カントー / ベンチェ）", "検査証明書の要否"], ["種類（塊状またはブリケット）", "粒度・サイズ", "梱包（袋あたりの重量、バラまたはコンテナ）", "必要な水分・灰分の基準（ある場合）", "ラベル要件（自社ブランドまたは当社ラベル）", "証明書の要否"], ["加工内容（破砕、選別、梱包）", "数量と頻度", "梱包仕様と袋あたりの重量", "集荷または配送先", "ラベル要件"]];
+  const productSel = document.querySelector('#orderForm select[name="product"]');
+  const renderSpecs = () => { document.getElementById("specHint").innerHTML = SPECS[productSel.selectedIndex].map(s => "<li>" + s + "</li>").join(""); };
+  productSel.addEventListener("change", renderSpecs); renderSpecs();
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const status = document.getElementById("orderStatus");

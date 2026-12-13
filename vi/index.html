@@ -160,6 +160,7 @@
         <option>Dịch vụ gia công / đóng gói</option>
       </select>
     </label>
+    <div class="full" id="specBox"><p style="margin:4px 0 2px;font-weight:700;color:var(--green-d);font-size:.92rem">Vui lòng ghi rõ trong yêu cầu:</p><ul id="specHint" style="margin:0;padding-left:20px;font-size:.9rem;color:var(--muted)"></ul></div>
     <label>Số lượng (tấn) *<input name="quantity" required></label>
     <label>Cảng đến<input name="port"></label>
     <label>Thời gian cần hàng<input name="timing"></label>
@@ -206,6 +207,10 @@
     }
     return fd;
   }
+  const SPECS = [["Độ ẩm (%)", "Quy cách (gáo nguyên, nửa gáo, đập vụn)", "Độ sạch (đã bỏ vỏ xơ hay chưa)", "Đóng gói (rời hoặc bao, trọng lượng mỗi bao)", "Xuất xứ (Cần Thơ / Bến Tre)", "Yêu cầu giấy chứng nhận hoặc kiểm định"], ["Loại (cục hoặc viên ép)", "Kích cỡ hạt", "Đóng gói (trọng lượng mỗi bao, rời hoặc container)", "Độ ẩm / hàm lượng tro nếu cần", "Yêu cầu nhãn mác (thương hiệu riêng hay nhãn của chúng tôi)", "Yêu cầu giấy chứng nhận"], ["Nhu cầu gia công (đập, phân loại, đóng gói)", "Sản lượng và tần suất", "Quy cách đóng gói, trọng lượng mỗi bao", "Địa điểm nhận hoặc giao hàng", "Yêu cầu nhãn mác"]];
+  const productSel = document.querySelector('#orderForm select[name="product"]');
+  const renderSpecs = () => { document.getElementById("specHint").innerHTML = SPECS[productSel.selectedIndex].map(s => "<li>" + s + "</li>").join(""); };
+  productSel.addEventListener("change", renderSpecs); renderSpecs();
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const status = document.getElementById("orderStatus");

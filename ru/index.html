@@ -161,6 +161,7 @@
         <option>Услуги переработки / упаковки</option>
       </select>
     </label>
+    <div class="full" id="specBox"><p style="margin:4px 0 2px;font-weight:700;color:var(--green-d);font-size:.92rem">Пожалуйста, укажите в запросе:</p><ul id="specHint" style="margin:0;padding-left:20px;font-size:.9rem;color:var(--muted)"></ul></div>
     <label>Количество (тонн) *<input name="quantity" required></label>
     <label>Порт назначения<input name="port"></label>
     <label>Требуемый срок поставки<input name="timing"></label>
@@ -207,6 +208,10 @@
     }
     return fd;
   }
+  const SPECS = [["Влажность (%)", "Размер и форма (целые половинки, дробленые)", "Чистота (удалены ли волокна и кожура)", "Упаковка (навалом или мешки, вес мешка)", "Происхождение (Кантхо / Бенче)", "Нужны ли сертификаты или инспекция"], ["Тип (кусковой или брикеты)", "Размер гранул", "Упаковка (вес мешка, навалом или контейнер)", "Требуемые влажность и зольность (если нужно)", "Требования к маркировке (собственный бренд или наша этикетка)", "Нужны ли сертификаты"], ["Вид обработки (дробление, сортировка, упаковка)", "Объём и периодичность", "Требования к упаковке и весу мешка", "Место погрузки или доставки", "Требования к маркировке"]];
+  const productSel = document.querySelector('#orderForm select[name="product"]');
+  const renderSpecs = () => { document.getElementById("specHint").innerHTML = SPECS[productSel.selectedIndex].map(s => "<li>" + s + "</li>").join(""); };
+  productSel.addEventListener("change", renderSpecs); renderSpecs();
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const status = document.getElementById("orderStatus");
